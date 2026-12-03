@@ -12,6 +12,8 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import java.util.Arrays;
+
 public class LarpilanoSecondaryClient implements ClientModInitializer {
 	public static int playerY   = 0;
 	public static int botY      = 0;
@@ -87,21 +89,18 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 			ballDir[0] = -1;
 			if (ballDir[1] == 0)
 				ballDir[1] = -1;
-			else
-				ballDir[1] = -1*ballDir[1];
-		} else if (ballPosition[1] < paddleWidth) {
+		} else if (ballPosition[0] < paddleWidth) {
 			ballDir[0] = 1;
 			if (ballDir[1] == 0)
 				ballDir[1] = -1;
-			else
-				ballDir[1] = -1*ballDir[1];
-		}
-
-		if (ballPosition[1] > graphics.guiHeight()-ballSize) {
+		} else if (ballPosition[1] > graphics.guiHeight()-ballSize) {
 			ballDir[1] *= -1;
+			ballPosition[0]--;
 		} else if (ballPosition[1] < ballSize) {
 			ballDir[1] *= -1;
+			ballPosition[1]++;
 		}
+		//System.out.println(Arrays.toString(ballDir));
 
 		// blackout background so I don't get stabbed
 		if (LarpilanoSecondaryClient.backgroundIsHidden)
