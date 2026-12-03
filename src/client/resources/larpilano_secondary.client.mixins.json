@@ -1,9 +1,9 @@
 {
 	"required": true,
-	"package": "com.example.larpilano_secondary.client.mixin",
+	"package": "ca.henryvaniersel.larpilano_secondary.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ExampleClientMixin"
+      "ExampleClientMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

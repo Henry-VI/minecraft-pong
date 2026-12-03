@@ -1,9 +1,9 @@
 {
 	"required": true,
-	"package": "com.example.larpilano_secondary.mixin",
+	"package": "ca.henryvaniersel.larpilano_secondary.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"ExampleMixin"
+      "ExampleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

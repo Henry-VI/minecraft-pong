@@ -1,4 +1,4 @@
-package com.example.larpilano_secondary.client.mixin;
+package ca.henryvaniersel.larpilano_secondary.client.mixin;
 
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;

@@ -16,10 +16,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.example.larpilano_secondary.LarpilanoSecondary"
+			"ca.henryvaniersel.larpilano_secondary.LarpilanoSecondary"
 		],
 		"client": [
-			"com.example.larpilano_secondary.client.LarpilanoSecondaryClient"
+          "ca.henryvaniersel.larpilano_secondary.client.LarpilanoSecondaryClient"
 		]
 	},
 	"mixins": [
