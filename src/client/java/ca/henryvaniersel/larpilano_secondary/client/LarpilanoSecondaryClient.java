@@ -104,6 +104,7 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 					ballDir[1] = -1;
 			} else {
 				ballPos = new int[]{0,0};
+				playerY = 0;
                 assert Minecraft.getInstance().player != null;
 				ClientPlayNetworking.send(new ServerboundPongLossPayload(Minecraft.getInstance().player.getStringUUID()));
 			}
@@ -124,8 +125,5 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 
 		// ball code
 		graphics.fill(ballPosition[0]-ballSize/2, ballPosition[1]-ballSize/2, ballPosition[0]+ballSize/2, ballPosition[1]+ballSize/2, 0xFFFFFFFF);
-
-        assert Minecraft.getInstance().gui.screen() != null;
-        graphics.text(Minecraft.getInstance().font, "hi liam robert marshal ily", graphics.guiWidth()/2, 20, 0xFFFFFFFF);
 	}
 }
