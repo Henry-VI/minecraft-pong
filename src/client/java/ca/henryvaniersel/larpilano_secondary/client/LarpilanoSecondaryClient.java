@@ -76,25 +76,23 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 		// blackout background so I don't get stabbed
 		if (LarpilanoSecondaryClient.backgroundIsHidden)
 			graphics.fill(0,0, graphics.guiWidth(), graphics.guiHeight(), 0xFF000000);
-		if (Minecraft.getInstance().gui.isPausing())
-			return;
 		int ballSize = graphics.guiWidth()/50;
-		LarpilanoSecondaryClient.ballPos[0] += graphics.guiHeight()/100 * ballDir[0];
-		LarpilanoSecondaryClient.ballPos[1] -= graphics.guiHeight()/100 * ballDir[1];
+		int speed = 2; // hardcoded fuck you
 		//LarpilanoSecondaryClient.ballPos = new int[]{0,0};
 		//ballDir[0] = 1;
         assert Minecraft.getInstance().player != null;
-		int[] ballPosition = new int[]{0,0};
-        if (!Minecraft.getInstance().player.isDeadOrDying()) {
-            ballPosition = new int[]{
-                    graphics.guiWidth()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[0],
-                    graphics.guiHeight()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[1]
-            };
+        if (!Minecraft.getInstance().player.isDeadOrDying() && !Minecraft.getInstance().isPaused()) {
+			LarpilanoSecondaryClient.ballPos[0] += speed * ballDir[0];
+			LarpilanoSecondaryClient.ballPos[1] -= speed * ballDir[1];
         }
+		int[] ballPosition = new int[]{
+				graphics.guiWidth()/2-ballSize/4+ballPos[0],
+				graphics.guiHeight()/2-ballSize/4+ballPos[1]
+		};
 		int paddleHeight = graphics.guiHeight()/5;
 		int paddleWidth  = graphics.guiWidth()/32;
 		int playerY      = graphics.guiHeight()/2-paddleHeight/2+LarpilanoSecondaryClient.playerY;
-		int botY         = Math.clamp(graphics.guiHeight()/2-paddleHeight/2+ballPos[1], 0, graphics.guiHeight()-paddleHeight);
+		int botY         = Math.clamp(graphics.guiHeight()/2-paddleHeight/2+ ballPos[1], 0, graphics.guiHeight()-paddleHeight);
 		if (ballPosition[0] > graphics.guiWidth()-paddleWidth) {
 			ballDir[0] = -1;
 			if (ballDir[1] == 0)
