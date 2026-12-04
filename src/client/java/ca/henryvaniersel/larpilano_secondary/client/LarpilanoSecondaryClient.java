@@ -1,24 +1,24 @@
 package ca.henryvaniersel.larpilano_secondary.client;
 
 import ca.henryvaniersel.larpilano_secondary.LarpilanoSecondary;
-import com.mojang.authlib.minecraft.client.MinecraftClient;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.NonNull;
-
-import java.util.Objects;
 
 public class LarpilanoSecondaryClient implements ClientModInitializer {
 	public static int playerY   = 0;
@@ -30,6 +30,7 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		PayloadTypeRegistry.serverboundPlay().register(ServerboundPongLossPayload.TYPE, ServerboundPongLossPayload.CODEC);
 		KeyMapping.Category CATEGORY = KeyMapping.Category.register(
 				LarpilanoSecondary.id("pong")
 		);
@@ -109,7 +110,7 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 				ballPos = new int[]{0,0};
 				lostPong = true;
                 assert Minecraft.getInstance().player != null;
-                //ServerPlayNetworking.send(PlayerLookup.level((ServerLevel) Minecraft.getInstance().player.level()), new test());
+				ClientPlayNetworking.send(new ServerboundPongLossPayload(Minecraft.getInstance().player.getStringUUID()));
 			}
 		} else if (ballPosition[1] > graphics.guiHeight()-ballSize) {
 			ballDir[1] *= -1;
@@ -133,10 +134,14 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
         graphics.text(Minecraft.getInstance().font, "hi liam robert marshal ily", graphics.guiWidth()/2, 20, 0xFFFFFFFF);
 	}
 
-	public static class test implements CustomPacketPayload {
+	public record ServerboundPongLossPayload(String playerUuid) implements CustomPacketPayload {
+		public static final Identifier PONG_LOSS_PAYLOAD_ID = LarpilanoSecondary.id("pong_loss");
+		public static final CustomPacketPayload.Type<ServerboundPongLossPayload> TYPE = new CustomPacketPayload.Type<>(PONG_LOSS_PAYLOAD_ID);
+		public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundPongLossPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ServerboundPongLossPayload::playerUuid, ServerboundPongLossPayload::new);
+
 		@Override
 		public @NonNull Type<? extends CustomPacketPayload> type() {
-			return new Type<>(LarpilanoSecondary.id("pongLose"));
+			return TYPE;
 		}
 	}
 }
