@@ -1,6 +1,7 @@
 package ca.henryvaniersel.larpilano_secondary.client;
 
 import ca.henryvaniersel.larpilano_secondary.LarpilanoSecondary;
+import ca.henryvaniersel.larpilano_secondary.ServerboundPongLossPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -8,29 +9,20 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.NonNull;
 
 public class LarpilanoSecondaryClient implements ClientModInitializer {
 	public static int playerY   = 0;
 	public static int[] ballPos = new int[]{0,0};
 	public static int[] ballDir = new int[]{1,0};
 	public static boolean backgroundIsHidden = true;
-	public static boolean lostPong = false;
 
 
 	@Override
 	public void onInitializeClient() {
-		PayloadTypeRegistry.serverboundPlay().register(ServerboundPongLossPayload.TYPE, ServerboundPongLossPayload.CODEC);
 		KeyMapping.Category CATEGORY = KeyMapping.Category.register(
 				LarpilanoSecondary.id("pong")
 		);
@@ -63,11 +55,13 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
             int guiHeight = client.getWindow().getHeight();
 			int paddleHeight = guiHeight/5;
 			int magicCapNumber = guiHeight/2-paddleHeight/2;
+
+			int speed = 20;
 			if (up.isDown() && playerY+magicCapNumber>0) {
-				playerY-=guiHeight/50;
+				playerY-=speed;
 			}
 			if (down.isDown() && playerY-magicCapNumber<0) {
-				playerY+=guiHeight/50;
+				playerY+=speed;
 			}
 
 			while (hideBG.consumeClick())
@@ -89,10 +83,14 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 		LarpilanoSecondaryClient.ballPos[1] -= graphics.guiHeight()/100 * ballDir[1];
 		//LarpilanoSecondaryClient.ballPos = new int[]{0,0};
 		//ballDir[0] = 1;
-		int[] ballPosition = new int[]{
-				graphics.guiWidth()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[0],
-				graphics.guiHeight()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[1]
-		};
+        assert Minecraft.getInstance().player != null;
+		int[] ballPosition = new int[]{0,0};
+        if (!Minecraft.getInstance().player.isDeadOrDying()) {
+            ballPosition = new int[]{
+                    graphics.guiWidth()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[0],
+                    graphics.guiHeight()/2-ballSize/4+LarpilanoSecondaryClient.ballPos[1]
+            };
+        }
 		int paddleHeight = graphics.guiHeight()/5;
 		int paddleWidth  = graphics.guiWidth()/32;
 		int playerY      = graphics.guiHeight()/2-paddleHeight/2+LarpilanoSecondaryClient.playerY;
@@ -108,7 +106,6 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 					ballDir[1] = -1;
 			} else {
 				ballPos = new int[]{0,0};
-				lostPong = true;
                 assert Minecraft.getInstance().player != null;
 				ClientPlayNetworking.send(new ServerboundPongLossPayload(Minecraft.getInstance().player.getStringUUID()));
 			}
@@ -132,16 +129,5 @@ public class LarpilanoSecondaryClient implements ClientModInitializer {
 
         assert Minecraft.getInstance().gui.screen() != null;
         graphics.text(Minecraft.getInstance().font, "hi liam robert marshal ily", graphics.guiWidth()/2, 20, 0xFFFFFFFF);
-	}
-
-	public record ServerboundPongLossPayload(String playerUuid) implements CustomPacketPayload {
-		public static final Identifier PONG_LOSS_PAYLOAD_ID = LarpilanoSecondary.id("pong_loss");
-		public static final CustomPacketPayload.Type<ServerboundPongLossPayload> TYPE = new CustomPacketPayload.Type<>(PONG_LOSS_PAYLOAD_ID);
-		public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundPongLossPayload> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ServerboundPongLossPayload::playerUuid, ServerboundPongLossPayload::new);
-
-		@Override
-		public @NonNull Type<? extends CustomPacketPayload> type() {
-			return TYPE;
-		}
 	}
 }
