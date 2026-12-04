@@ -1,9 +1,19 @@
-# Larpilano Secondary
+# Larpilano Pong
 
-## Setup
+This is a version of pong you can play in Minecraft! Requires Fabric and the Fabric API, on version 26.3.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
 
-## License
+## how to play
+by default, the mod is in "pure pong" mode. (Minecraft is hidden and it's literally just pong) You can show the game by pressing 'x'.
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+Minecraft is controlled normally, but the up and down arrows on your keyboard can be used to control your paddle in pong.
+
+
+Dying in pong causes your player to die too.
+
+
+All of this is rebindable in controls -> keybinds.
+
+
+## download
+https://github.com/Henry-VI/minecraft-pong/releases
